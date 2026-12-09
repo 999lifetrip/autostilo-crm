@@ -2292,22 +2292,29 @@ async function sintetizarAudioTTS(texto, voz = 'onyx') {
     try {
         if (!texto || !texto.trim()) return null;
 
-        // 1. Tenta ElevenLabs com a voz oficial humanizada do Iago (GU conversacional)
+        // 1. Tenta ElevenLabs com a voz clonada oficial do Iago (GU conversacional)
         try {
-            console.log(`🎙️ [ElevenLabs TTS] Sintetizando voz do Iago para texto (${texto.length} caracteres)...`);
-            const elevenRes = await fetch('https://api.elevenlabs.io/v1/text-to-speech/NMtw7BmkS8qOlL0uME7Q', {
+            const voiceId = process.env.ELEVENLABS_VOICE_ID || 'BSMfX4pS8ZHnvtNoum8T';
+            const elevenKey = process.env.ELEVENLABS_API_KEY;
+            if (!elevenKey) {
+                throw new Error('ELEVENLABS_API_KEY não configurada nas variáveis de ambiente');
+            }
+            console.log(`🎙️ [ElevenLabs TTS] Sintetizando voz do Iago (${voiceId}) para texto (${texto.length} caracteres)...`);
+            const elevenRes = await fetch(`https://api.elevenlabs.io/v1/text-to-speech/${voiceId}`, {
                 method: 'POST',
                 headers: {
-                    'xi-api-key': process.env.ELEVENLABS_API_KEY || 'sk_dd30187c7211e7cd62dc104d6d116e4bec682f5cdde54db4',
+                    'xi-api-key': elevenKey,
                     'Content-Type': 'application/json',
                 },
                 body: JSON.stringify({
                     text: texto.slice(0, 1000),
-                    model_id: 'eleven_multilingual_v2',
+                    model_id: 'eleven_turbo_v2_5',
                     voice_settings: {
-                        stability: 0.35,
-                        similarity_boost: 0.44,
-                        speed: 1.1
+                        stability: 0.42,
+                        similarity_boost: 0.78,
+                        style: 0.18,
+                        use_speaker_boost: true,
+                        speed: 1.0
                     }
                 }),
             });
